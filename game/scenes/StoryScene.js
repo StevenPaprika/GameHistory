@@ -67,7 +67,7 @@ class StoryScene extends Phaser.Scene {
           this.time.delayedCall(500, () => this.showChoices());
         }
       },
-      repeat: this.fullText.length
+      repeat: this.fullText.length - 1
     });
   }
 
