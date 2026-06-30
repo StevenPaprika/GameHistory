@@ -88,6 +88,7 @@ class StoryScene extends Phaser.Scene {
     const choices = StoryManager.getChoices(this.sceneId);
 
     if (choices.length === 0) {
+      // TODO: для концовок/гибели — свой экран с особым текстом и кнопкой
       const txt = this.add.text(w / 2, h * 0.6, '[ Дальше некуда — в меню ]', {
         fontFamily: 'Special Elite, Courier New, monospace',
         fontSize: '22px', color: '#c4b998',
