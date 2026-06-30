@@ -88,7 +88,16 @@ class StoryScene extends Phaser.Scene {
     const choices = StoryManager.getChoices(this.sceneId);
 
     if (choices.length === 0) {
-      this.state = 'WAITING';
+      const txt = this.add.text(w / 2, h * 0.6, '[ Дальше некуда — в меню ]', {
+        fontFamily: 'Special Elite, Courier New, monospace',
+        fontSize: '22px', color: '#c4b998',
+      }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+      txt.on('pointerover', () => txt.setColor('#ffffff'));
+      txt.on('pointerout', () => txt.setColor('#c4b998'));
+      txt.on('pointerdown', () => {
+        this.cameras.main.fadeOut(500);
+        this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('MainMenuScene'));
+      });
       return;
     }
 
