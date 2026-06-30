@@ -4,6 +4,9 @@ class PathTreeScene extends Phaser.Scene {
     this.dragging = false;
     this.dragStart = { x: 0, y: 0 };
     this.camStart = { x: 0, y: 0 };
+    this.uiCam = null;
+    this.legend = null;
+    this.backBtn = null;
   }
 
   init(data) {
@@ -18,8 +21,8 @@ class PathTreeScene extends Phaser.Scene {
     const mainCam = this.cameras.main;
     mainCam.fadeIn(400);
 
-    const uiCam = this.cameras.add(0, 0, w, h);
-    uiCam.setScroll(0, 0);
+    this.uiCam = this.cameras.add(0, 0, w, h);
+    this.uiCam.setScroll(0, 0);
 
     const save = SaveManager.load();
     const history = save ? save.history || [] : [];
@@ -58,7 +61,7 @@ class PathTreeScene extends Phaser.Scene {
       gfx.lineStyle(2, color, 0.4);
       gfx.lineBetween(from.x, from.y, to.x, to.y);
     });
-    uiCam.ignore(gfx);
+    this.uiCam.ignore(gfx);
 
     Object.keys(positions).forEach(id => {
       const pos = positions[id];
@@ -77,23 +80,23 @@ class PathTreeScene extends Phaser.Scene {
         align: 'center', wordWrap: { width: nw - 10 }
       }).setOrigin(0.5);
 
-      uiCam.ignore(rect);
-      uiCam.ignore(label);
+      this.uiCam.ignore(rect);
+      this.uiCam.ignore(label);
     });
 
-    const legend = this.add.text(w - 15, 15,
+    this.legend = this.add.text(w - 15, 15,
       '■ Пройдено\n■ Текущая\n■ Не открыта', {
       fontFamily: 'monospace', fontSize: '11px', color: '#777777', lineSpacing: 3,
     }).setOrigin(1, 0);
-    mainCam.ignore(legend);
+    mainCam.ignore(this.legend);
 
-    const backBtn = this.add.text(w / 2, h - 30, '← Назад', {
+    this.backBtn = this.add.text(w / 2, h - 30, '← Назад', {
       fontFamily: 'Special Elite', fontSize: '18px', color: '#8a7f6c',
     }).setOrigin(0.5).setInteractive({ useHandCursor: true });
-    mainCam.ignore(backBtn);
-    backBtn.on('pointerover', () => backBtn.setColor('#ffffff'));
-    backBtn.on('pointerout', () => backBtn.setColor('#8a7f6c'));
-    backBtn.on('pointerdown', () => this.goBack());
+    mainCam.ignore(this.backBtn);
+    this.backBtn.on('pointerover', () => this.backBtn.setColor('#ffffff'));
+    this.backBtn.on('pointerout', () => this.backBtn.setColor('#8a7f6c'));
+    this.backBtn.on('pointerdown', () => this.goBack());
 
     this.input.on('pointerdown', (p) => {
       this.dragging = true;
@@ -116,6 +119,14 @@ class PathTreeScene extends Phaser.Scene {
     } else {
       mainCam.centerOn(0, 0);
     }
+
+    this.scale.on('resize', (gameSize) => {
+      const nw = gameSize.width;
+      const nh = gameSize.height;
+      this.uiCam.setSize(nw, nh);
+      this.legend.setPosition(nw - 15, 15);
+      this.backBtn.setPosition(nw / 2, nh - 30);
+    });
   }
 
   buildLayout(rootId, scenes) {
