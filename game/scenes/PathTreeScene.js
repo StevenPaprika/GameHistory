@@ -4,6 +4,7 @@ class PathTreeScene extends Phaser.Scene {
     this.dragging = false;
     this.dragStart = { x: 0, y: 0 };
     this.camStart = { x: 0, y: 0 };
+    this.backClicked = false;
     this.uiCam = null;
     this.legend = null;
     this.backBtn = null;
@@ -96,9 +97,10 @@ class PathTreeScene extends Phaser.Scene {
     mainCam.ignore(this.backBtn);
     this.backBtn.on('pointerover', () => this.backBtn.setColor('#ffffff'));
     this.backBtn.on('pointerout', () => this.backBtn.setColor('#8a7f6c'));
-    this.backBtn.on('pointerdown', () => this.goBack());
+    this.backBtn.on('pointerdown', () => { this.backClicked = true; this.goBack(); });
 
     this.input.on('pointerdown', (p) => {
+      if (this.backClicked) { this.backClicked = false; return; }
       this.dragging = true;
       this.dragStart = { x: p.x, y: p.y };
       this.camStart = { x: mainCam.scrollX, y: mainCam.scrollY };
